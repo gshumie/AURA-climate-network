@@ -182,37 +182,53 @@ export function useAuraTelemetry(selectedNodeId: string | null) {
 
   const handleStep = useCallback(
     async (steps = 1) => {
-      const s = await stepSimulation(steps);
-      setStepIndex(s.current_step);
-      setTotalSteps(s.total_steps);
-      setElapsedSec(s.elapsed_sec);
-      setIsPlaying(s.is_playing);
-      await refreshFromRest();
+      try {
+        const s = await stepSimulation(steps);
+        setStepIndex(s.current_step);
+        setTotalSteps(s.total_steps);
+        setElapsedSec(s.elapsed_sec);
+        setIsPlaying(s.is_playing);
+        await refreshFromRest();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Backend unreachable");
+      }
     },
     [refreshFromRest]
   );
 
   const handlePlayPause = useCallback(async () => {
-    const s = isPlaying ? await pauseSimulation() : await playSimulation();
-    setIsPlaying(s.is_playing);
+    try {
+      const s = isPlaying ? await pauseSimulation() : await playSimulation();
+      setIsPlaying(s.is_playing);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Backend unreachable");
+    }
   }, [isPlaying]);
 
   const handleReset = useCallback(async () => {
-    const s = await resetSimulation();
-    setStepIndex(s.current_step);
-    setElapsedSec(s.elapsed_sec);
-    await refreshFromRest();
+    try {
+      const s = await resetSimulation();
+      setStepIndex(s.current_step);
+      setElapsedSec(s.elapsed_sec);
+      await refreshFromRest();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Backend unreachable");
+    }
   }, [refreshFromRest]);
 
   const handleInject = useCallback(
     async (req: StressInjectionRequest) => {
-      const s = await injectStress(req);
-      setStepIndex(s.current_step);
-      setElapsedSec(s.elapsed_sec);
-      await refreshFromRest();
-      if (selectedNodeId) {
-        const d = await fetchNodeDetail(selectedNodeId);
-        setNodeDetail(d);
+      try {
+        const s = await injectStress(req);
+        setStepIndex(s.current_step);
+        setElapsedSec(s.elapsed_sec);
+        await refreshFromRest();
+        if (selectedNodeId) {
+          const d = await fetchNodeDetail(selectedNodeId);
+          setNodeDetail(d);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Backend unreachable");
       }
     },
     [refreshFromRest, selectedNodeId]
@@ -220,9 +236,13 @@ export function useAuraTelemetry(selectedNodeId: string | null) {
 
   const handleDispatchRemediation = useCallback(
     async (targetNodeIds?: string[]) => {
-      const plan = await dispatchRemediation(targetNodeIds);
-      setRemediationPlan(plan);
-      await refreshFromRest();
+      try {
+        const plan = await dispatchRemediation(targetNodeIds);
+        setRemediationPlan(plan);
+        await refreshFromRest();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Backend unreachable");
+      }
     },
     [refreshFromRest]
   );

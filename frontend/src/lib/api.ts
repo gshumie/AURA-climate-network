@@ -9,26 +9,46 @@ import type {
   StressInjectionRequest,
 } from "./types";
 
-export const AURA_API_URL =
-  process.env.NEXT_PUBLIC_AURA_API_URL ?? "http://127.0.0.1:8000";
+const rawApiUrl =
+  process.env.NEXT_PUBLIC_AURA_API_URL?.trim() || "http://127.0.0.1:8000";
 
-export const AURA_WS_URL =
-  process.env.NEXT_PUBLIC_AURA_WS_URL ?? "ws://127.0.0.1:8000/ws/telemetry";
+export const AURA_API_URL = rawApiUrl.replace(/\/+$/, "");
+
+function deriveWsUrl(apiUrl: string): string {
+  if (apiUrl.startsWith("https://")) {
+    return `wss://${apiUrl.slice("https://".length)}/ws/telemetry`;
+  }
+  if (apiUrl.startsWith("http://")) {
+    return `ws://${apiUrl.slice("http://".length)}/ws/telemetry`;
+  }
+  return "ws://127.0.0.1:8000/ws/telemetry";
+}
+
+export const AURA_WS_URL = (
+  process.env.NEXT_PUBLIC_AURA_WS_URL?.trim() || deriveWsUrl(AURA_API_URL)
+).replace(/\/+$/, "");
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${AURA_API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText);
-    throw new Error(`API ${res.status}: ${text}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(`${AURA_API_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => res.statusText);
+      throw new Error(`API ${res.status}: ${text}`);
+    }
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
   }
-  return (await res.json()) as T;
 }
 
 export async function fetchHealth(): Promise<{
