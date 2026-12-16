@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Data & generated artifacts
+data/*.csv
+data/*.jsonl
+data/*.parquet
+data/*.png
+data/edge_export/
+data/phase5/
+!data/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+frontend/.env*.local
+
+# IDE
+.vscode/
+.idea/

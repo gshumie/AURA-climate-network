@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aura-cognitive"
+version = "0.1.0"
+description = "AURA: Cognitive Bio-Synchronous Climate Network — Bio-electrophysiology, satellite telemetry fusion, and edge cognitive AI."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "pandas>=2.2.0",
+    "pydantic>=2.6.0",
+    "pyyaml>=6.0.1",
+    "httpx>=0.27.0",
+    "rich>=13.7.0",
+    "typer>=0.12.0",
+    "scikit-learn>=1.5.0",
+    "PyWavelets>=1.6.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+viz = [
+    "matplotlib>=3.8.0",
+]
+
+[project.scripts]
+aura-sim = "aura.cli.run_phase1:app"
+aura-edge = "aura.cli.run_phase2:app"
+aura-api = "aura.cli.run_phase3:app"
+aura-remediate = "aura.cli.run_phase5:app"
+
+[tool.setuptools.packages.find]
+include = ["aura*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

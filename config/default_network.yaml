@@ -1,0 +1,70 @@
+# AURA Phase 1 Network Configuration
+network_name: "AURA-Cascadia-Testbed-01"
+sampling_rate_hz: 20.0          # Bio-potential ADC sampling rate (20 Hz default; supports up to 250 Hz)
+duration_seconds: 120.0         # Default simulation window
+random_seed: 42
+use_live_weather: false         # Set true to query Open-Meteo live API for node coordinates
+
+region:
+  name: "Olympic Temperate Rainforest Sector"
+  bbox: [-123.95, 47.75, -123.80, 47.88]  # [min_lon, min_lat, max_lon, max_lat]
+  biome: "temperate_coniferous"
+
+nodes:
+  - node_id: "AURA-NODE-01"
+    species: "Pseudotsuga menziesii"      # Douglas Fir
+    latitude: 47.8021
+    longitude: -123.8842
+    elevation_m: 340.0
+    resting_potential_mv: -135.0
+    stress_scenario:
+      kind: "drought"
+      onset_sec: 30.0
+      severity: 0.78
+
+  - node_id: "AURA-NODE-02"
+    species: "Tsuga heterophylla"         # Western Hemlock
+    latitude: 47.8035
+    longitude: -123.8819
+    elevation_m: 348.0
+    resting_potential_mv: -128.0
+    stress_scenario:
+      kind: "pathogen"
+      onset_sec: 45.0
+      severity: 0.85
+
+  - node_id: "AURA-NODE-03"
+    species: "Thuja plicata"              # Western Red Cedar
+    latitude: 47.8012
+    longitude: -123.8795
+    elevation_m: 332.0
+    resting_potential_mv: -140.0
+    stress_scenario:
+      kind: "healthy"
+      onset_sec: 0.0
+      severity: 0.0
+
+  - node_id: "AURA-NODE-04"
+    species: "Acer macrophyllum"           # Bigleaf Maple
+    latitude: 47.8050
+    longitude: -123.8860
+    elevation_m: 355.0
+    resting_potential_mv: -122.0
+    stress_scenario:
+      kind: "toxin"
+      onset_sec: 55.0
+      severity: 0.70
+
+mycorrhizal_links:
+  - source: "AURA-NODE-01"
+    target: "AURA-NODE-03"
+    coupling_strength: 0.35
+    propagation_delay_sec: 4.5
+  - source: "AURA-NODE-02"
+    target: "AURA-NODE-01"
+    coupling_strength: 0.42
+    propagation_delay_sec: 3.2
+  - source: "AURA-NODE-03"
+    target: "AURA-NODE-04"
+    coupling_strength: 0.25
+    propagation_delay_sec: 6.0
