@@ -23,6 +23,7 @@ frontend/out/
 .env
 .env.*
 !.env.example
+!frontend/.env.example
 frontend/.env*.local
 
 # IDE

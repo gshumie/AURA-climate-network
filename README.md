@@ -41,6 +41,24 @@
 
 ---
 
+## Environment Configuration (`.env` vs `.venv`)
+
+- **`.venv/` (Python Virtual Environment)**: Contains installed Python packages (`fastapi`, `scikit-learn`, `PyWavelets`, etc.). It is machine-specific and gitignored—recreate it locally with `python -m venv .venv`.
+- **`.env` & `frontend/.env.local` (Environment Variables)**: Hold runtime overrides and deployment URLs. They are **intentionally gitignored** (absent on fresh clones) so local settings or secrets are never committed.
+- **Templates Provided**: Copy the tracked templates when needed:
+  ```powershell
+  # Backend (optional — defaults work out of the box)
+  copy .env.example .env
+
+  # Frontend
+  copy frontend\.env.example frontend\.env.local
+  ```
+- **Hosted Environments**:
+  - **FastAPI Backend Host** (Render/Fly.io/Railway): Configure `AURA_CORS_ORIGINS` (e.g. `https://<your-vercel-app>.vercel.app`), `AURA_CONFIG_PATH`, and `AURA_USE_LIVE_WEATHER` in the host's Environment Variables dashboard.
+  - **Vercel Frontend**: Set `NEXT_PUBLIC_AURA_API_URL=https://<your-backend-host>` and `NEXT_PUBLIC_AURA_WS_URL=wss://<your-backend-host>/ws/telemetry` in Vercel Project Settings.
+
+---
+
 ## Local Setup & Run Commands
 
 ### 1. Python Backend (`.venv`)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,13 +26,22 @@ from aura.remediation.models import (
 
 
 def create_app(
-    config_path: str | Path = "config/default_network.yaml",
-    window_seconds: float = 10.0,
+    config_path: str | Path | None = None,
+    window_seconds: float | None = None,
 ) -> FastAPI:
     """Create and configure the AURA FastAPI application."""
+    resolved_config = config_path or os.getenv("AURA_CONFIG_PATH", "config/default_network.yaml")
+    resolved_window = (
+        window_seconds
+        if window_seconds is not None
+        else float(os.getenv("AURA_WINDOW_SECONDS", "10.0"))
+    )
+    cors_raw = os.getenv("AURA_CORS_ORIGINS", "*").strip()
+    cors_origins = ["*"] if cors_raw == "*" else [o.strip() for o in cors_raw.split(",") if o.strip()]
+
     engine = AuraRuntimeEngine.from_config_path(
-        config_path=str(config_path),
-        window_seconds=window_seconds,
+        config_path=str(resolved_config),
+        window_seconds=resolved_window,
     )
 
     fastapi_app = FastAPI(
@@ -41,7 +51,7 @@ def create_app(
     )
     fastapi_app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
