@@ -95,6 +95,14 @@ npm run dev
 ```
 Open `http://127.0.0.1:3000` while the FastAPI backend is running on `http://127.0.0.1:8000`.
 
+### 3. Streamlit Scientific Console (`streamlit/`)
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r streamlit\requirements.txt
+cd streamlit
+..\.venv\Scripts\streamlit.exe run streamlit_app.py
+```
+Connects to the **same** FastAPI backend (`http://127.0.0.1:8000` / `ws://127.0.0.1:8000/ws/telemetry`) so stress injection, simulation stepping, and remediation dispatch stay synchronized across both dashboards.
+
 ---
 
 ## Offline/Simulated Mode vs. Live APIs & Hosting
@@ -113,10 +121,10 @@ Open `http://127.0.0.1:3000` while the FastAPI backend is running on `http://127
        uvicorn aura.api.app:app --host 0.0.0.0 --port ${PORT:-8000}
        ```
      - **Backend Environment Variables**:
-       - `AURA_CORS_ORIGINS=https://<your-vercel-app>.vercel.app` (or `*` for open testing)
+       - `AURA_CORS_ORIGINS=https://<your-vercel-app>.vercel.app,https://<your-streamlit-app>.streamlit.app` (or `*` for open testing)
        - `AURA_CONFIG_PATH=config/default_network.yaml`
        - `AURA_USE_LIVE_WEATHER=false`
-  2. **Deploy the Frontend on Vercel**:
+  2. **Deploy the Next.js Frontend on Vercel**:
      - Import `https://github.com/gshumie/AURA-climate-network` in Vercel.
      - Set **Root Directory** to `frontend`.
      - Framework Preset: **Next.js** (uses `npm run build`).
@@ -124,6 +132,14 @@ Open `http://127.0.0.1:3000` while the FastAPI backend is running on `http://127
        - `NEXT_PUBLIC_AURA_API_URL=https://<your-backend-host>`
        - `NEXT_PUBLIC_AURA_WS_URL=wss://<your-backend-host>/ws/telemetry`
      - If the backend is cold-starting or temporarily unreachable, the dashboard displays its connection state (`connecting` / `rest-fallback` / `offline`) and reconnects automatically.
+  3. **Deploy the Streamlit Console on Streamlit Community Cloud**:
+     - App directory / entry point: `streamlit/streamlit_app.py`
+     - Dependencies: `streamlit/requirements.txt`
+     - **App Settings → Secrets** (see [`streamlit/.streamlit/secrets.toml.example`](streamlit/.streamlit/secrets.toml.example)):
+       ```toml
+       AURA_API_URL = "https://<your-backend-host>"
+       AURA_WS_URL = "wss://<your-backend-host>/ws/telemetry"
+       ```
 
 ---
 

@@ -25,6 +25,8 @@ frontend/out/
 !.env.example
 !frontend/.env.example
 frontend/.env*.local
+.streamlit/secrets.toml
+streamlit/.streamlit/secrets.toml
 
 # IDE
 .vscode/
