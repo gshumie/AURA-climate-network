@@ -102,10 +102,20 @@ Open `http://127.0.0.1:3000` while the FastAPI backend is running on `http://127
 - **Deterministic Offline Mode (Default)**: All simulation, satellite optical-lag modeling, weather/VPD context, Edge ML inference, and actuator lifecycles run locally with zero external API keys required.
 - **Optional Live APIs**: Pass `--live-weather` (Open-Meteo) or `--stac-check` (Element84 Earth Search Sentinel-2 L2A STAC) to `aura.cli.run_phase1` to query live orbital/meteorological data with automatic offline fallback.
 - **Full-Stack Deployment (Vercel Frontend + FastAPI/WebSocket Backend)**:
-  1. **Deploy the Backend** (`aura/api/app.py`) to a WebSocket-capable Python host (Render, Fly.io, Railway, or Docker):
-     ```bash
-     uvicorn aura.api.app:app --host 0.0.0.0 --port $PORT
-     ```
+  1. **Deploy the Backend** (`aura/api/app.py`) using the root [`Dockerfile`](Dockerfile) or [`Procfile`](Procfile) on Render, Railway, Fly.io, or any container host:
+     - **Docker**:
+       ```bash
+       docker build -t aura-backend .
+       docker run -p 8000:8000 -e PORT=8000 -e AURA_CORS_ORIGINS=https://<your-vercel-app>.vercel.app aura-backend
+       ```
+     - **Render / PaaS Start Command**:
+       ```bash
+       uvicorn aura.api.app:app --host 0.0.0.0 --port ${PORT:-8000}
+       ```
+     - **Backend Environment Variables**:
+       - `AURA_CORS_ORIGINS=https://<your-vercel-app>.vercel.app` (or `*` for open testing)
+       - `AURA_CONFIG_PATH=config/default_network.yaml`
+       - `AURA_USE_LIVE_WEATHER=false`
   2. **Deploy the Frontend on Vercel**:
      - Import `https://github.com/gshumie/AURA-climate-network` in Vercel.
      - Set **Root Directory** to `frontend`.
